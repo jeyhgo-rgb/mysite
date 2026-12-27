@@ -3,400 +3,178 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#07071a">
-<title>NEON BREAKER</title>
+<title>Арканоид</title>
 <style>
-  * {
-    margin: 0; padding: 0; box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-    -webkit-touch-callout: none;
-    -webkit-user-select: none; user-select: none;
-  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
   html, body {
-    height: 100%;
-    overflow: hidden;
-    background: #07071a;
-    font-family: 'Segoe UI', Arial, sans-serif;
-    color: #fff;
-    overscroll-behavior: none;
-    touch-action: none;
-    position: fixed;
-    inset: 0;
+    width:100%; height:100%; overflow:hidden; background:#121624;
+    font-family:'Segoe UI', Arial, sans-serif; color:#e8eef7;
+    touch-action:none; position:fixed; inset:0;
   }
-
-  #wrap {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right)
-             env(safe-area-inset-bottom) env(safe-area-inset-left);
+  #hud {
+    position:fixed; top:0; left:0; right:0;
+    display:flex; justify-content:space-between;
+    padding:10px 16px; font-size:0.9rem;
+    background:rgba(18,22,36,0.9); z-index:5;
+    border-bottom:1px solid rgba(255,255,255,0.08);
   }
-
-  .hud {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 16px;
-    font-size: 0.95rem;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    background: rgba(0,0,0,0.35);
-    flex-shrink: 0;
-  }
-  .hud .item { opacity: 0.85; }
-  .hud span { color: #00e5ff; font-weight: bold; }
-
-  .pause-btn {
-    background: rgba(0, 229, 255, 0.15);
-    border: 1px solid rgba(0, 229, 255, 0.4);
-    color: #00e5ff;
-    font-size: 0.8rem;
-    padding: 6px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    letter-spacing: 1px;
-  }
-  .pause-btn:active { background: rgba(0, 229, 255, 0.3); }
-
-  #gameWrap {
-    flex: 1;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  canvas {
-    display: block;
-    border-radius: 12px;
-    box-shadow:
-      0 0 40px rgba(0, 229, 255, 0.25),
-      inset 0 0 60px rgba(180, 0, 255, 0.08);
-    background: #07071a;
-    touch-action: none;
-  }
-
+  #hud span { color:#e6d5a8; font-weight:bold; }
+  canvas { display:block; width:100%; height:100%; touch-action:none; }
   .overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(5, 5, 16, 0.85);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 10;
-    backdrop-filter: blur(6px);
-    transition: opacity 0.3s;
-    padding: 20px;
-    text-align: center;
+    position:fixed; inset:0; background:rgba(18,22,36,0.94);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    z-index:10; text-align:center; padding:20px;
   }
-  .overlay.hidden { opacity: 0; pointer-events: none; }
-
-  .overlay h1 {
-    font-size: 2rem;
-    letter-spacing: 3px;
-    background: linear-gradient(90deg, #00e5ff, #b400ff, #ff0080);
-    background-size: 300%;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: flow 4s linear infinite;
-  }
-  @keyframes flow {
-    to { background-position: 300% 0; }
-  }
-  .overlay p {
-    margin-top: 12px;
-    opacity: 0.75;
-    font-size: 0.95rem;
-    letter-spacing: 1px;
-  }
-  .overlay button {
-    margin-top: 26px;
-    padding: 14px 40px;
-    font-size: 1rem;
-    font-weight: bold;
-    letter-spacing: 2px;
-    color: #fff;
-    background: linear-gradient(135deg, #00e5ff, #b400ff);
-    border: none;
-    border-radius: 50px;
-    cursor: pointer;
-    box-shadow: 0 0 30px rgba(0, 229, 255, 0.5);
-    transition: transform 0.15s;
-    min-width: 180px;
-  }
-  .overlay button:active { transform: scale(0.96); }
-
-  .hint {
-    position: absolute;
-    bottom: 8px;
-    left: 0; right: 0;
-    text-align: center;
-    font-size: 0.75rem;
-    opacity: 0.4;
-    letter-spacing: 1px;
-    pointer-events: none;
-    z-index: 3;
+  .overlay.hidden { display:none; }
+  h1 { color:#e6d5a8; font-size:1.8rem; margin-bottom:8px; letter-spacing:2px; }
+  p { opacity:0.75; margin-bottom:18px; font-size:0.9rem; line-height:1.5; }
+  button {
+    padding:12px 32px; font-size:1rem; font-weight:bold; color:#121624;
+    background:#e6d5a8; border:none; border-radius:6px; cursor:pointer;
   }
 </style>
 </head>
 <body>
 
-<div id="wrap">
-  <div class="hud">
-    <div class="item">Очки: <span id="score">0</span></div>
-    <div class="item">Жизни: <span id="lives">3</span></div>
-    <div class="item">Ур: <span id="level">1</span></div>
-    <button class="pause-btn" id="pauseBtn">⏸</button>
-  </div>
+<div id="hud">
+  <div>Очки: <span id="score">0</span></div>
+  <div>Жизни: <span id="lives">3</span></div>
+  <div>Уровень: <span id="level">1</span></div>
+</div>
 
-  <div id="gameWrap">
-    <canvas id="game"></canvas>
-    <div class="overlay" id="overlay">
-      <h1 id="overlayTitle">NEON BREAKER</h1>
-      <p id="overlayText">Проведи пальцем, чтобы двигать платформу.<br>Тап — запустить мяч.</p>
-      <button id="startBtn">ИГРАТЬ</button>
-    </div>
-    <div class="hint">👆 веди пальцем · тап — запуск</div>
-  </div>
+<canvas id="game"></canvas>
+
+<div class="overlay" id="overlay">
+  <h1 id="ovTitle">АРКАНОИД</h1>
+  <p id="ovText">Води пальцем по экрану, чтобы двигать доску.<br>Тап — запуск мяча.</p>
+  <button id="startBtn">Играть</button>
 </div>
 
 <script>
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
-const gameWrap = document.getElementById('gameWrap');
-
 const scoreEl = document.getElementById('score');
 const livesEl = document.getElementById('lives');
 const levelEl = document.getElementById('level');
 const overlay = document.getElementById('overlay');
-const overlayTitle = document.getElementById('overlayTitle');
-const overlayText = document.getElementById('overlayText');
+const ovTitle = document.getElementById('ovTitle');
+const ovText = document.getElementById('ovText');
 const startBtn = document.getElementById('startBtn');
-const pauseBtn = document.getElementById('pauseBtn');
 
-// --- Виртуальное разрешение (логическое) ---
-// Рисуем в фиксированном "мире", масштабируем под экран
-const WORLD_W = 400;
-const WORLD_H = 640;
-let scale = 1;
-let offsetX = 0;
-let offsetY = 0;
-
-function fitCanvas() {
-  const cw = gameWrap.clientWidth;
-  const ch = gameWrap.clientHeight;
-  const s = Math.min(cw / WORLD_W, ch / WORLD_H);
-  scale = s;
-
-  // CSS-размер холста (под экран)
-  canvas.style.width = (WORLD_W * s) + 'px';
-  canvas.style.height = (WORLD_H * s) + 'px';
-
-  // Внутренний размер (чтобы было чётко)
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = WORLD_W * s * dpr;
-  canvas.height = WORLD_H * s * dpr;
-
-  ctx.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
-}
-
-// --- Состояние ---
-let state = 'menu'; // menu | playing | paused | win | lose
+let W = 0, H = 0;
+let paddle, ball, bricks;
+let state = 'menu';
 let score = 0, lives = 3, level = 1;
-let paddle, ball, bricks, particles;
 let lastTime = 0;
 
-// --- Звук ---
-let audioCtx = null;
-function beep(freq, dur = 0.08, type = 'square', vol = 0.08) {
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + dur);
-  } catch(e) {}
+function resize() {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W;
+  canvas.height = H;
+  if (paddle) {
+    paddle.y = H - 75;
+    if (ball && ball.stuck) {
+      ball.x = paddle.x + paddle.w / 2;
+      ball.y = paddle.y - ball.r - 4;
+    }
+  }
 }
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 150));
 
-// --- Уровень ---
 function initLevel() {
+  resize();
+  const pw = Math.min(120, W * 0.32);
   paddle = {
-    w: 70, h: 12,
-    x: WORLD_W/2 - 35,
-    y: WORLD_H - 50,
-    targetX: WORLD_W/2
+    w: pw, h: 14,
+    x: W / 2 - pw / 2,
+    y: H - 75,
+    targetX: W / 2
   };
   ball = {
-    x: WORLD_W/2,
-    y: WORLD_H - 90,
-    r: 7,
-    dx: 0, dy: 0,
-    speed: 4 + level * 0.35,
+    x: W / 2, y: H - 100,
+    r: 7, dx: 0, dy: 0,
+    speed: 4.2 + level * 0.25,
     stuck: true
   };
-  particles = [];
 
-  // Блоки
   bricks = [];
-  const rows = Math.min(4 + level, 7);
   const cols = 6;
+  const rows = Math.min(3 + level, 5);
+  const pad = 12;
   const gap = 6;
-  const padding = 16;
-  const bw = (WORLD_W - padding * 2 - gap * (cols - 1)) / cols;
+  const bw = (W - pad * 2 - gap * (cols - 1)) / cols;
   const bh = 20;
-  const offsetY = 55;
-  const hues = [190, 280, 330, 30, 120, 50, 300];
+  const topOff = 70;
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      if (Math.random() < 0.08) continue;
+      if (Math.random() < 0.1) continue;
       bricks.push({
-        x: padding + c * (bw + gap),
-        y: offsetY + r * (bh + gap),
-        w: bw, h: bh,
-        hue: hues[r % hues.length],
-        hp: 1 + Math.floor(r / 3),
-        maxHp: 1 + Math.floor(r / 3)
+        x: pad + c * (bw + gap),
+        y: topOff + r * (bh + gap),
+        w: bw, h: bh
       });
     }
   }
 }
 
-// --- Ввод ---
-function pointerToWorld(clientX) {
-  const rect = canvas.getBoundingClientRect();
-  return (clientX - rect.left) / rect.width * WORLD_W;
+function launchBall() {
+  if (state !== 'playing' || !ball.stuck) return;
+  ball.stuck = false;
+  const angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.5;
+  ball.dx = Math.cos(angle) * ball.speed;
+  ball.dy = Math.sin(angle) * ball.speed;
 }
 
-// Тач / мышь
 canvas.addEventListener('pointermove', e => {
   if (state !== 'playing') return;
-  e.preventDefault();
-  const wx = pointerToWorld(e.clientX);
-  paddle.targetX = Math.max(paddle.w/2, Math.min(WORLD_W - paddle.w/2, wx));
-}, { passive: false });
+  const rect = canvas.getBoundingClientRect();
+  const tx = e.clientX - rect.left;
+  paddle.targetX = Math.max(paddle.w/2, Math.min(W - paddle.w/2, tx));
+});
 
 canvas.addEventListener('pointerdown', e => {
   if (state !== 'playing') return;
-  e.preventDefault();
-  // Тап — запуск мяча
-  if (ball.stuck) {
-    launchBall();
-  } else {
-    // и двигаем платформу к точке тапа
-    const wx = pointerToWorld(e.clientX);
-    paddle.targetX = Math.max(paddle.w/2, Math.min(WORLD_W - paddle.w/2, wx));
-  }
-}, { passive: false });
-
-// Клавиатура (для ПК)
-const keys = {};
-addEventListener('keydown', e => {
-  keys[e.key] = true;
-  if (e.key === ' ') {
-    e.preventDefault();
-    togglePause();
-  }
-  if (e.key === 'Enter' && state === 'playing' && ball.stuck) launchBall();
+  const rect = canvas.getBoundingClientRect();
+  const tx = e.clientX - rect.left;
+  paddle.targetX = Math.max(paddle.w/2, Math.min(W - paddle.w/2, tx));
+  if (ball.stuck) launchBall();
 });
-addEventListener('keyup', e => keys[e.key] = false);
 
-pauseBtn.addEventListener('click', togglePause);
-
-function togglePause() {
-  if (state === 'playing') {
-    state = 'paused';
-    pauseBtn.textContent = '▶';
-  } else if (state === 'paused') {
-    state = 'playing';
-    pauseBtn.textContent = '⏸';
-  }
-}
-
-// --- Частицы ---
-function burst(x, y, hue, count = 12) {
-  for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const sp = Math.random() * 3 + 0.8;
-    particles.push({
-      x, y,
-      vx: Math.cos(a) * sp,
-      vy: Math.sin(a) * sp,
-      life: 1,
-      hue,
-      size: Math.random() * 2.5 + 0.8
-    });
-  }
-}
-
-// --- Запуск мяча ---
-function launchBall() {
-  if (!ball.stuck) return;
-  ball.stuck = false;
-  const angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.7;
-  ball.dx = Math.cos(angle) * ball.speed;
-  ball.dy = Math.sin(angle) * ball.speed;
-  beep(660, 0.07, 'triangle');
-}
-
-// --- Логика ---
 function update(dt) {
   if (state !== 'playing') return;
-  const step = dt / 16.67; // нормализация к ~60fps
+  const step = Math.min(dt / 16.67, 2.2);
 
-  // Клавиатура
-  if (keys['ArrowLeft']) paddle.targetX -= 8;
-  if (keys['ArrowRight']) paddle.targetX += 8;
-  paddle.targetX = Math.max(paddle.w/2, Math.min(WORLD_W - paddle.w/2, paddle.targetX));
+  const targetX = paddle.targetX - paddle.w / 2;
+  paddle.x += (targetX - paddle.x) * 0.35;
 
-  // Плавное движение платформы
-  const desiredX = paddle.targetX - paddle.w / 2;
-  paddle.x += (desiredX - paddle.x) * 0.3;
-
-  // Мяч прилип
   if (ball.stuck) {
     ball.x = paddle.x + paddle.w / 2;
-    ball.y = paddle.y - ball.r - 2;
+    ball.y = paddle.y - ball.r - 4;
     return;
   }
 
-  // Движение мяча с учётом dt
   ball.x += ball.dx * step;
   ball.y += ball.dy * step;
 
   // Стены
-  if (ball.x - ball.r < 0) { ball.x = ball.r; ball.dx = Math.abs(ball.dx); beep(300, 0.04); }
-  if (ball.x + ball.r > WORLD_W) { ball.x = WORLD_W - ball.r; ball.dx = -Math.abs(ball.dx); beep(300, 0.04); }
-  if (ball.y - ball.r < 0) { ball.y = ball.r; ball.dy = Math.abs(ball.dy); beep(300, 0.04); }
+  if (ball.x - ball.r < 0) { ball.x = ball.r; ball.dx = Math.abs(ball.dx); }
+  if (ball.x + ball.r > W) { ball.x = W - ball.r; ball.dx = -Math.abs(ball.dx); }
+  if (ball.y - ball.r < 0) { ball.y = ball.r; ball.dy = Math.abs(ball.dy); }
 
-  // Платформа
+  // Доска
   if (ball.dy > 0 &&
       ball.y + ball.r >= paddle.y &&
       ball.y - ball.r <= paddle.y + paddle.h &&
-      ball.x >= paddle.x - ball.r &&
-      ball.x <= paddle.x + paddle.w + ball.r) {
-
-    const hitPos = (ball.x - (paddle.x + paddle.w/2)) / (paddle.w/2);
-    const clamped = Math.max(-1, Math.min(1, hitPos));
-    const angle = clamped * Math.PI / 2.8;
+      ball.x >= paddle.x && ball.x <= paddle.x + paddle.w) {
+    const hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+    const angle = hit * Math.PI / 3;
     const sp = Math.hypot(ball.dx, ball.dy);
     ball.dx = Math.sin(angle) * sp;
     ball.dy = -Math.cos(angle) * sp;
     ball.y = paddle.y - ball.r - 1;
-    beep(440, 0.07, 'sine');
-    burst(ball.x, ball.y, 190, 5);
   }
 
   // Блоки
@@ -404,48 +182,29 @@ function update(dt) {
     const b = bricks[i];
     if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w &&
         ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
-
       const oL = ball.x + ball.r - b.x;
       const oR = b.x + b.w - (ball.x - ball.r);
       const oT = ball.y + ball.r - b.y;
       const oB = b.y + b.h - (ball.y - ball.r);
       const minO = Math.min(oL, oR, oT, oB);
-
       if (minO === oL || minO === oR) ball.dx *= -1;
       else ball.dy *= -1;
-
-      // Выталкиваем мяч наружу, чтобы не застрял
-      if (minO === oL) ball.x = b.x - ball.r;
-      else if (minO === oR) ball.x = b.x + b.w + ball.r;
-      else if (minO === oT) ball.y = b.y - ball.r;
-      else ball.y = b.y + b.h + ball.r;
-
-      b.hp--;
-      beep(520 + b.hp * 80, 0.05, 'square');
-      burst(ball.x, ball.y, b.hue, 9);
-
-      if (b.hp <= 0) {
-        bricks.splice(i, 1);
-        score += 10 * level;
-        scoreEl.textContent = score;
-      }
+      bricks.splice(i, 1);
+      score += 10;
+      scoreEl.textContent = score;
       break;
     }
   }
 
-  // Мяч упал
-  if (ball.y - ball.r > WORLD_H) {
+  // Упал
+  if (ball.y - ball.r > H) {
     lives--;
     livesEl.textContent = lives;
-    beep(150, 0.25, 'sawtooth', 0.12);
     if (lives <= 0) {
       state = 'lose';
-      pauseBtn.textContent = '⏸';
-      showOverlay('Игра окончена', `Очки: ${score}`, 'ЗАНОВО');
+      showOverlay('ПОРАЖЕНИЕ', 'Очки: ' + score, 'Заново');
     } else {
       ball.stuck = true;
-      ball.x = paddle.x + paddle.w/2;
-      ball.y = paddle.y - ball.r - 2;
       ball.dx = 0; ball.dy = 0;
     }
   }
@@ -454,164 +213,66 @@ function update(dt) {
   if (bricks.length === 0) {
     level++;
     levelEl.textContent = level;
-    beep(880, 0.12, 'triangle');
-    setTimeout(() => beep(1100, 0.18, 'triangle'), 100);
     initLevel();
-  }
-
-  // Частицы
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.x += p.vx * step;
-    p.y += p.vy * step;
-    p.vy += 0.06 * step;
-    p.life -= 0.025 * step;
-    if (p.life <= 0) particles.splice(i, 1);
   }
 }
 
-// --- Отрисовка ---
 function draw() {
-  ctx.clearRect(0, 0, WORLD_W, WORLD_H);
-  ctx.fillStyle = '#07071a';
-  ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-
-  // Лёгкая сетка
-  ctx.strokeStyle = 'rgba(0, 229, 255, 0.04)';
-  ctx.lineWidth = 1;
-  for (let x = 0; x < WORLD_W; x += 30) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke();
-  }
-  for (let y = 0; y < WORLD_H; y += 30) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke();
-  }
+  ctx.fillStyle = '#121624';
+  ctx.fillRect(0, 0, W, H);
 
   // Блоки
   for (const b of bricks) {
-    const alpha = 0.35 + (b.hp / b.maxHp) * 0.65;
-    ctx.shadowBlur = 12;
-    ctx.shadowColor = `hsla(${b.hue}, 100%, 60%, 0.8)`;
-    ctx.fillStyle = `hsla(${b.hue}, 90%, ${45 + b.hp * 8}%, ${alpha})`;
-    roundRect(b.x, b.y, b.w, b.h, 5);
-    ctx.fill();
-    ctx.strokeStyle = `hsla(${b.hue}, 100%, 75%, 0.8)`;
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-
-    if (b.maxHp > 1) {
-      const ratio = b.hp / b.maxHp;
-      ctx.fillStyle = `hsla(${b.hue}, 100%, 85%, 0.9)`;
-      ctx.fillRect(b.x + 3, b.y + b.h - 3, (b.w - 6) * ratio, 1.5);
-    }
+    ctx.fillStyle = '#e6d5a8';
+    ctx.fillRect(b.x, b.y, b.w, b.h);
   }
 
-  // Платформа
-  ctx.shadowBlur = 16;
-  ctx.shadowColor = '#00e5ff';
-  const grad = ctx.createLinearGradient(paddle.x, 0, paddle.x + paddle.w, 0);
-  grad.addColorStop(0, '#00e5ff');
-  grad.addColorStop(1, '#b400ff');
-  ctx.fillStyle = grad;
-  roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 6);
-  ctx.fill();
-  ctx.shadowBlur = 0;
+  // Доска
+  ctx.fillStyle = '#b8d8e8';
+  ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
 
   // Мяч
-  ctx.shadowBlur = 16;
-  ctx.shadowColor = '#fff';
-  ctx.fillStyle = '#fff';
+  ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.shadowBlur = 0;
 
-  // Подсказка "тап чтобы запустить"
+  // Подсказка
   if (state === 'playing' && ball.stuck) {
     ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    ctx.font = 'bold 11px Segoe UI';
+    ctx.font = '14px Segoe UI';
     ctx.textAlign = 'center';
-    ctx.fillText('ТАП — ЗАПУСК', WORLD_W/2, paddle.y - 30);
-  }
-
-  // Частицы
-  for (const p of particles) {
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-    ctx.fillStyle = `hsla(${p.hue}, 100%, 65%, ${p.life})`;
-    ctx.fill();
-  }
-
-  // Пауза
-  if (state === 'paused') {
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 28px Segoe UI';
-    ctx.textAlign = 'center';
-    ctx.fillText('ПАУЗА', WORLD_W/2, WORLD_H/2);
-    ctx.font = '11px Segoe UI';
-    ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    ctx.fillText('Жми ▶ или пробел', WORLD_W/2, WORLD_H/2 + 22);
+    ctx.fillText('ТАП — ЗАПУСК', W / 2, paddle.y - 26);
   }
 }
 
-function roundRect(x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-// --- Цикл ---
 function loop(time) {
-  const dt = lastTime ? Math.min(time - lastTime, 50) : 16.67;
+  const dt = lastTime ? time - lastTime : 16.67;
   lastTime = time;
   update(dt);
   draw();
   requestAnimationFrame(loop);
 }
 
-// --- Оверлей ---
 function showOverlay(title, text, btn) {
-  overlayTitle.textContent = title;
-  overlayText.innerHTML = text;
+  ovTitle.textContent = title;
+  ovText.textContent = text;
   startBtn.textContent = btn;
   overlay.classList.remove('hidden');
 }
 
-function startGame() {
+startBtn.addEventListener('click', () => {
   score = 0; lives = 3; level = 1;
   scoreEl.textContent = 0;
   livesEl.textContent = 3;
   levelEl.textContent = 1;
-  pauseBtn.textContent = '⏸';
   initLevel();
   state = 'playing';
   overlay.classList.add('hidden');
-  beep(660, 0.08, 'triangle');
-  setTimeout(() => beep(880, 0.12, 'triangle'), 90);
-}
+});
 
-startBtn.addEventListener('click', startGame);
-
-// Ресайз
-addEventListener('resize', fitCanvas);
-addEventListener('orientationchange', () => setTimeout(fitCanvas, 200));
-
-// Блокируем прокрутку/зум
-document.addEventListener('touchmove', e => {
-  if (e.target.closest('canvas')) e.preventDefault();
-}, { passive: false });
-document.addEventListener('gesturestart', e => e.preventDefault());
-
-// Старт
-fitCanvas();
 initLevel();
 requestAnimationFrame(loop);
 </script>
 </body>
-</html>
+</html>Я
